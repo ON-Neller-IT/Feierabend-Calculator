@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feierabend Rechner</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+</head>
+<body>
+    <!-- Settings Button -->
+    <div class="settings-button">
+        <button class="settings-btn" id="settingsBtn" title="Einstellungen">
+            ⚙️
+        </button>
+    </div>
+
+    <!-- Overtime Reduction Plan Button -->
+    <div class="reduction-button">
+        <button class="reduction-btn" id="reductionBtn" title="Minusstunden-Abbauplan">
+            📉
+        </button>
+    </div>
+
+    <!-- Overtime Reduction Popup -->
+    <div class="reduction-overlay" id="reductionOverlay">
+        <div class="reduction-popup">
+            <div class="reduction-header">
+                <h2><span class="emoji">📉</span> <span class="rainbow-text">Minusstunden-Abbauplan</span></h2>
+                <button class="close-btn" id="closeReduction">✕</button>
+            </div>
+            
+            <div class="reduction-content">
+                <div class="reduction-section">
+                    <h3><span class="emoji">📊</span> <span class="rainbow-text">Abbauplan berechnen</span></h3>
+                    <div class="overtime-reduction">
+                        <div class="input-group">
+                            <label for="negative-hours-popup">Aktuelle Minusstunden:</label>
+                            <input type="number" id="negative-hours-popup" min="-999" max="0" step="0.01" value="0" placeholder="z.B. -21.49">
+                            <small>Geben Sie die Anzahl der Minusstunden als negative Zahl ein (z.B. -21.49)</small>
+                        </div>
+                        <div class="input-group">
+                            <label for="daily-extra-minutes-popup">Zusätzliche Minuten pro Tag:</label>
+                            <input type="number" id="daily-extra-minutes-popup" min="0" max="180" step="5" value="30" placeholder="z.B. 30">
+                            <small>Wie viele zusätzliche Minuten möchten Sie täglich arbeiten?</small>
+                        </div>
+                        <div class="checkbox-container">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="friday-reduced-popup">
+                                Freitags weniger arbeiten
+                            </label>
+                        </div>
+                        <div class="input-group" id="friday-reduction-group" style="display: none;">
+                            <label for="friday-reduction-minutes-popup">Freitags weniger arbeiten (Minuten):</label>
+                            <input type="number" id="friday-reduction-minutes-popup" min="0" max="120" step="5" value="30" placeholder="z.B. 30">
+                            <small>Wie viele Minuten weniger möchten Sie freitags arbeiten?</small>
+                        </div>
+                        <button class="btn btn-primary" id="calculateReductionPlanPopup">📊 Abbauplan berechnen</button>
+                        
+                        <div class="reduction-results" id="reductionResultsPopup" style="display: none;">
+                            <h4><span class="emoji">📈</span> <span class="rainbow-text">Ihr Abbauplan:</span></h4>
+                            <div class="result-grid">
+                                <div class="result-item">
+                                    <span class="result-label">Benötigte Arbeitstage:</span>
+                                    <span class="result-value" id="workDaysNeededPopup">--</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Kalenderzeit:</span>
+                                    <span class="result-value" id="calendarTimePopup">--</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Fertig am:</span>
+                                    <span class="result-value" id="completionDatePopup">--</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Zusätzliche Stunden gesamt:</span>
+                                    <span class="result-value" id="totalExtraHoursPopup">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reduction-footer">
+                <button class="btn btn-secondary" id="closeReductionFooter">Schließen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Popup -->
+    <div class="settings-overlay" id="settingsOverlay">
+        <div class="settings-popup">
+            <div class="settings-header">
+                <h2><span class="emoji">⚙️</span> <span class="rainbow-text">Einstellungen</span></h2>
+                <button class="close-btn" id="closeSettings">✕</button>
+            </div>
+            
+            <div class="settings-content">
+                <!-- Theme Settings -->
+                <div class="settings-section">
+                    <h3><span class="emoji">🎨</span> <span class="rainbow-text">Theme</span></h3>
+                    <div class="theme-options">
+                        <label class="radio-option">
+                            <input type="radio" name="theme" value="light" id="themeLight">
+                            <span class="radio-custom"></span>
+                            <div class="option-content">
+                                <span class="option-icon">☀️</span>
+                                <span class="option-text">Hell</span>
+                            </div>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="theme" value="dark" id="themeDark">
+                            <span class="radio-custom"></span>
+                            <div class="option-content">
+                                <span class="option-icon">🌙</span>
+                                <span class="option-text">Dunkel</span>
+                            </div>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="theme" value="system" id="themeSystem">
+                            <span class="radio-custom"></span>
+                            <div class="option-content">
+                                <span class="option-icon">💻</span>
+                                <span class="option-text">System</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Color Schemes -->
+                <div class="settings-section">
+                    <h3><span class="emoji">🌈</span> <span class="rainbow-text">Farbschema</span></h3>
+                    <div class="color-schemes">
+                        <label class="color-option">
+                            <input type="radio" name="colorScheme" value="default" id="colorDefault">
+                            <div class="color-preview">
+                                <div class="color-bar" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+                                <span class="color-name">Standard</span>
+                            </div>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="colorScheme" value="ocean" id="colorOcean">
+                            <div class="color-preview">
+                                <div class="color-bar" style="background: linear-gradient(135deg, #2193b0, #6dd5ed);"></div>
+                                <span class="color-name">Ozean</span>
+                            </div>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="colorScheme" value="sunset" id="colorSunset">
+                            <div class="color-preview">
+                                <div class="color-bar" style="background: linear-gradient(135deg, #ff6b6b, #ffa726);"></div>
+                                <span class="color-name">Sonnenuntergang</span>
+                            </div>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="colorScheme" value="forest" id="colorForest">
+                            <div class="color-preview">
+                                <div class="color-bar" style="background: linear-gradient(135deg, #56ab2f, #a8e6cf);"></div>
+                                <span class="color-name">Wald</span>
+                            </div>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="colorScheme" value="space" id="colorSpace">
+                            <div class="color-preview">
+                                <div class="color-bar" style="background: linear-gradient(135deg, #1e3c72, #2a5298);"></div>
+                                <span class="color-name">Space</span>
+                            </div>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="colorScheme" value="cherry" id="colorCherry">
+                            <div class="color-preview">
+                                <div class="color-bar" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                                <span class="color-name">Kirsche</span>
+                            </div>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="colorScheme" value="party" id="colorParty">
+                            <div class="color-preview">
+                                <div class="color-bar" style="background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24, #f0932b, #eb4d4b);"></div>
+                                <span class="color-name">🎉 Party</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Breakfast Presets -->
+                <div class="settings-section">
+                    <h3><span class="emoji">☕</span> <span class="rainbow-text">Frühstückspause</span></h3>
+                    <div class="pause-presets">
+                        <button class="pause-btn breakfast-btn" data-minutes="0">
+                            <span class="pause-title">Keine Pause</span>
+                            <span class="pause-time">0 Minuten</span>
+                        </button>
+                        <button class="pause-btn breakfast-btn" data-minutes="10">
+                            <span class="pause-title">Kurz</span>
+                            <span class="pause-time">10 Minuten</span>
+                        </button>
+                        <button class="pause-btn breakfast-btn" data-minutes="15">
+                            <span class="pause-title">Standard</span>
+                            <span class="pause-time">15 Minuten</span>
+                        </button>
+                        <button class="pause-btn breakfast-btn" data-minutes="20">
+                            <span class="pause-title">Lang</span>
+                            <span class="pause-time">20 Minuten</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lunch Presets -->
+                <div class="settings-section">
+                    <h3><span class="emoji">🍽️</span> <span class="rainbow-text">Mittagspause</span></h3>
+                    <div class="pause-presets">
+                        <button class="pause-btn lunch-btn" data-minutes="0">
+                            <span class="pause-title">Keine Pause</span>
+                            <span class="pause-time">0 Minuten</span>
+                        </button>
+                        <button class="pause-btn lunch-btn" data-minutes="15">
+                            <span class="pause-title">Kurz</span>
+                            <span class="pause-time">15 Minuten</span>
+                        </button>
+                        <button class="pause-btn lunch-btn" data-minutes="30">
+                            <span class="pause-title">Standard</span>
+                            <span class="pause-time">30 Minuten</span>
+                        </button>
+                        <button class="pause-btn lunch-btn" data-minutes="45">
+                            <span class="pause-title">Lang</span>
+                            <span class="pause-time">45 Minuten</span>
+                        </button>
+                        <button class="pause-btn lunch-btn" data-minutes="60">
+                            <span class="pause-title">Sehr lang</span>
+                            <span class="pause-time">60 Minuten</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manual Settings -->
+                <div class="settings-section">
+                    <h3>🔧 Manuelle Einstellungen</h3>
+                    <div class="manual-settings">
+                        <div class="input-group">
+                            <label for="popup-work-hours">Arbeitszeit pro Tag:</label>
+                            <select id="popup-work-hours">
+                                <option value="7">7 Stunden</option>
+                                <option value="8">8 Stunden</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="popup-breakfast-break">Frühstückspause (Minuten):</label>
+                            <input type="number" id="popup-breakfast-break" min="0" max="60" value="15">
+                        </div>
+                        <div class="input-group">
+                            <label for="popup-lunch-break">Mittagspause (Minuten):</label>
+                            <input type="number" id="popup-lunch-break" min="0" max="120" value="30">
+                        </div>
+                        <div class="input-group">
+                            <label for="popup-auto-plus-minutes">Automatische Plusminuten:</label>
+                            <input type="number" id="popup-auto-plus-minutes" min="0" max="180" step="5" value="0" placeholder="z.B. 15">
+                            <small>Diese Minuten werden automatisch zum geplanten Feierabend hinzugerechnet</small>
+                        </div>
+                        <div class="checkbox-container">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="popup-auto-calculate">
+                                Feierabend automatisch berechnen
+                            </label>
+                        </div>
+                        <div class="checkbox-container">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="popup-use-weekly-schedule">
+                                Ankunftszeit aus Wochenplan verwenden
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Work Schedule -->
+                <div class="settings-section">
+                    <h3><span class="emoji">📅</span> <span class="rainbow-text">Wöchentlicher Arbeitsplan</span></h3>
+                    <div class="weekly-settings">
+                        <div class="day-schedule">
+                            <h4>Montag</h4>
+                            <div class="time-inputs">
+                                <div class="input-group">
+                                    <label for="start-time-monday">Ankunft:</label>
+                                    <input type="time" id="start-time-monday" value="08:00">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="day-schedule">
+                            <h4>Dienstag</h4>
+                            <div class="time-inputs">
+                                <div class="input-group">
+                                    <label for="start-time-tuesday">Ankunft:</label>
+                                    <input type="time" id="start-time-tuesday" value="08:00">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="day-schedule">
+                            <h4>Mittwoch</h4>
+                            <div class="time-inputs">
+                                <div class="input-group">
+                                    <label for="start-time-wednesday">Ankunft:</label>
+                                    <input type="time" id="start-time-wednesday" value="08:00">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="day-schedule">
+                            <h4>Donnerstag</h4>
+                            <div class="time-inputs">
+                                <div class="input-group">
+                                    <label for="start-time-thursday">Ankunft:</label>
+                                    <input type="time" id="start-time-thursday" value="08:00">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="day-schedule">
+                            <h4>Freitag</h4>
+                            <div class="time-inputs">
+                                <div class="input-group">
+                                    <label for="start-time-friday">Ankunft:</label>
+                                    <input type="time" id="start-time-friday" value="08:00">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-footer">
+                <button class="btn btn-secondary" id="resetSettings">Zurücksetzen</button>
+                <button class="btn btn-primary" id="saveSettings">Speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1><span class="emoji">⏰</span> <span class="rainbow-text">Feierabend Rechner</span></h1>
+            <p>Berechnen Sie Ihre verbleibende Arbeitszeit bis zum Feierabend</p>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="card">
+                    <h2><span class="emoji">📅</span> <span class="rainbow-text">Arbeitszeiten</span></h2>
+                    <div class="input-group">
+                        <label for="arrival-time">Ankunftszeit:</label>
+                        <input type="time" id="arrival-time" min="00:00" max="23:59" required>
+                        <button type="button" id="set-current-time" class="time-button" title="Aktuelle Zeit setzen">
+                            🕐 Jetzt
+                        </button>
+                        <div id="weekly-schedule-indicator" class="schedule-indicator" style="display: none;">
+                            📅 Aus Wochenplan
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="planned-end">Geplanter Feierabend:</label>
+                        <div class="planned-end-container">
+                            <input type="time" id="planned-end" min="00:00" max="23:59" required>
+                            <div class="auto-calculate-container">
+                                <input type="checkbox" id="auto-calculate-end" checked>
+                                <label for="auto-calculate-end" class="checkbox-label">Automatisch berechnen</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="overtime">Aktuelle Überstunden (Industriestunden):</label>
+                        <input type="text" id="overtime" value="0.00" placeholder="-2.75 oder 1.25" pattern="^-?\d+\.\d{2}$">
+                        <small>Format: Industriestunden (z.B. -2.75 = -2h 45min, 1.25 = 1h 15min, max. ±99.99)</small>
+                    </div>
+
+                    <!-- Hidden settings fields for JavaScript compatibility -->
+                    <input type="hidden" id="work-hours" value="8">
+                    <input type="hidden" id="breakfast-break" value="15">
+                    <input type="hidden" id="lunch-break" value="30">
+                    <input type="hidden" id="auto-plus-minutes" value="0">
+                </div>
+            </div>
+
+            <div class="results-section">
+                <div class="card result-card">
+                    <h2>🎯 Ergebnis</h2>
+                    <div class="result-display">
+                        <div class="time-remaining" id="time-remaining">
+                            <span class="time-value">--:--</span>
+                            <span class="time-label">verbleibende Zeit</span>
+                            <button class="zoom-btn" id="zoom-main-countdown" title="Vollbild anzeigen">🔍</button>
+                        </div>
+                        
+                        <div class="calculated-end-time" id="calculated-end-time">
+                            <span class="end-time-value">--:--</span>
+                            <span class="end-time-label">tatsächlicher Feierabend</span>
+                        </div>
+                        
+                        <div class="planned-countdown" id="planned-countdown">
+                            <span class="countdown-value">--:--</span>
+                            <span class="countdown-label">bis geplanter Feierabend</span>
+                            <button class="zoom-btn" id="zoom-planned-countdown" title="Vollbild anzeigen">🔍</button>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    
+                    <div class="work-summary" id="work-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Gesamte Arbeitszeit:</span>
+                            <span class="summary-value" id="total-work-time">--:--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Pausenzeit:</span>
+                            <span class="summary-value" id="total-break-time">--:--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Überstunden nach Feierabend:</span>
+                            <span class="summary-value" id="overtime-after">--:--</span>
+                        </div>
+                        <div class="summary-item" id="auto-plus-summary" style="display: none;">
+                            <span class="summary-label">Automatische Plusminuten:</span>
+                            <span class="summary-value" id="auto-plus-display">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fullscreen Countdown Overlay -->
+        <div class="fullscreen-overlay" id="fullscreenOverlay">
+            <div class="fullscreen-content">
+                <div class="fullscreen-header">
+                    <h1 id="fullscreen-title">Countdown</h1>
+                    <button class="close-btn" id="closeFullscreen">✕</button>
+                </div>
+                <div class="fullscreen-countdown">
+                    <div class="fullscreen-time" id="fullscreen-time">--:--:--</div>
+                    <div class="fullscreen-label" id="fullscreen-label">verbleibende Zeit</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>💡 Tipp: Die Berechnung wird automatisch aktualisiert, wenn Sie Werte ändern</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
